@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="385" viewBox="0 0 400 385" role="img" aria-labelledby="wheel-title wheel-desc">
+  <title id="wheel-title">Who I’d lean on: sample results</title>
+  <desc id="wheel-desc">Four equal themes: Fear is Dad; Second opinion is Mom; Confidence is Maya; Sharing a win is split between Mom and Maya.</desc>
+  <rect x="0.5" y="0.5" width="399" height="384" rx="14" fill="#fff" stroke="#c8d8d0"/>
+  <path d="M 200 46 A 147 147 0 0 1 347 193 L 260 193 A 60 60 0 0 0 200 133 Z" fill="#b7cef1" stroke="rgb(255, 255, 255)" stroke-width="2.5"/>
+  <path d="M 347 193 A 147 147 0 0 1 200 340 L 200 253 A 60 60 0 0 0 260 193 Z" fill="#a7dccc" stroke="rgb(255, 255, 255)" stroke-width="2.5"/>
+  <path d="M 200 340 A 147 147 0 0 1 53 193.00000000000003 L 140 193 A 60 60 0 0 0 200 253 Z" fill="#f4c987" stroke="rgb(255, 255, 255)" stroke-width="2.5"/>
+  <path d="M 53 193.00000000000003 A 147 147 0 0 1 96.05530316557748 89.05530316557753 L 157.57359312880715 150.57359312880715 A 60 60 0 0 0 140 193 Z" fill="#a7dccc" stroke="rgb(255, 255, 255)" stroke-width="2.5"/>
+  <path d="M 96.05530316557748 89.05530316557753 A 147 147 0 0 1 199.99999999999997 46 L 200 133 A 60 60 0 0 0 157.57359312880715 150.57359312880715 Z" fill="#f4c987" stroke="rgb(255, 255, 255)" stroke-width="2.5"/>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <text x="276.3675323681471" y="116.63246763185288" fill="rgb(23, 46, 42)" font-size="16.5" font-weight="700" dominant-baseline="central">Dad</text>
+    <text x="296" y="32" fill="rgb(23, 46, 42)" font-size="16.5" font-weight="650" dominant-baseline="auto">Fear</text>
+    <text x="276.3675323681471" y="269.3675323681471" fill="rgb(23, 46, 42)" font-size="16.5" font-weight="700" dominant-baseline="central">Mom</text>
+    <text x="296" y="367" fill="rgb(23, 46, 42)" font-size="16.5" font-weight="650" dominant-baseline="auto">Second opinion</text>
+    <text x="123.63246763185288" y="269.3675323681471" fill="rgb(23, 46, 42)" font-size="16.5" font-weight="700" dominant-baseline="central">Maya</text>
+    <text x="104" y="367" fill="rgb(23, 46, 42)" font-size="16.5" font-weight="650" dominant-baseline="auto">Confidence</text>
+    <text x="100.221010488781" y="151.67018930457036" fill="rgb(23, 46, 42)" font-size="16.5" font-weight="700" dominant-baseline="central">Mom</text>
+    <text x="158.67018930457033" y="93.22101048878102" fill="rgb(23, 46, 42)" font-size="16.5" font-weight="700" dominant-baseline="central">Maya</text>
+    <text x="104" y="32" fill="rgb(23, 46, 42)" font-size="16.5" font-weight="650" dominant-baseline="auto">Sharing a win</text>
+    <text x="200" y="189" fill="rgb(70, 93, 87)" font-size="16.5" font-weight="650" dominant-baseline="auto">Who I’d</text>
+    <text x="200" y="208" fill="rgb(70, 93, 87)" font-size="16.5" font-weight="650" dominant-baseline="auto">lean on</text>
+  </g>
+</svg>
