@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Who’s Your First Call?</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172e2a;
+      --muted: #465d57;
+      --accent: #145d50;
+      --line: #c8d8d0;
+      --background: #f4f7f4;
+      --surface: #fff;
+      --mint: #e7f4ed;
+      font: 16px/1.55 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--background);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    :focus-visible { outline: 3px solid #226dc2; outline-offset: 3px; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2 { line-height: 1.15; letter-spacing: -.03em; }
+    h1 { font-size: clamp(2rem, 5vw, 3.35rem); }
+    h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
+    h3 { font-size: 1.06rem; line-height: 1.3; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { width: min(100% - 2rem, 48rem); margin-inline: auto; }
+    .hero { background: #123d34; color: #fff; padding-block: clamp(2rem, 6vw, 3.75rem); }
+    .hero p { color: #def0e8; max-width: 55ch; margin-top: .75rem; }
+    main { padding-block: 1.5rem 3rem; }
+    .muted { color: var(--muted); }
+    .fine { font-size: .9rem; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: .9rem;
+      padding: clamp(.85rem, 3vw, 1.35rem);
+    }
+    .intro { display: grid; gap: .45rem; }
+    #scenarios { display: grid; gap: 1rem; margin-block: 1rem; }
+    .question { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .question legend { width: 100%; padding: 0; margin-bottom: .65rem; font-weight: 650; }
+    .question-number { color: var(--muted); margin-right: .4rem; font-variant-numeric: tabular-nums; }
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 6.5rem)) minmax(8rem, 14rem); gap: .5rem; }
+    .choice { position: relative; min-width: 0; }
+    .choice input { position: absolute; opacity: 0; }
+    .choice span {
+      display: grid;
+      place-items: center;
+      min-height: 2.8rem;
+      padding: .25rem;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .choice:hover span { background: var(--mint); }
+    .choice input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .choice input:focus-visible + span { outline: 3px solid #226dc2; outline-offset: 2px; }
+    .sibling-name {
+      width: 100%;
+      min-width: 0;
+      min-height: 2.8rem;
+      padding: .35rem .65rem;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid #809e92;
+      border-radius: .45rem;
+    }
+    .sibling-name::placeholder { color: var(--muted); }
+    .sibling-name.filled { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .final-question { background: var(--mint); }
+    .final-question h2 { margin-bottom: .6rem; }
+    .final-question .choice span { background: var(--surface); }
+    .final-question .choice input:checked + span { background: var(--accent); }
+    textarea {
+      width: 100%;
+      min-height: 6.5rem;
+      margin-top: .55rem;
+      padding: .65rem;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid #809e92;
+      border-radius: .5rem;
+      resize: vertical;
+    }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
+    .actions button {
+      min-height: 2.75rem;
+      border: 1px solid var(--accent);
+      border-radius: .48rem;
+      font-weight: 650;
+      color: var(--accent);
+      background: var(--surface);
+      padding: .4rem .75rem;
+    }
+    .actions button:hover { background: var(--mint); }
+    .actions .primary { color: #fff; background: var(--accent); }
+    .actions .primary:hover { background: #0d473d; }
+    #form-status { color: #8a351b; }
+    #results { display: grid; gap: 1rem; }
+    #results > header p { margin-top: .4rem; }
+    .wheel { display: block; width: min(100%, 28rem); height: auto; margin-inline: auto; }
+    .wheel-slice { stroke: var(--surface); stroke-width: 2.5; }
+    .wheel-label { fill: var(--ink); font-size: 16.5px; font-weight: 650; text-anchor: middle; }
+    .wheel-person { fill: #172e2a; font-size: 16.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .wheel-center { fill: var(--muted); font-size: 16.5px; font-weight: 650; text-anchor: middle; }
+    .theme-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .theme-result { border-top: 1px solid var(--line); padding: .65rem 0 .15rem; }
+    .theme-result ul { list-style: none; margin: .35rem 0 0; padding: 0; }
+    .theme-result li { display: grid; grid-template-columns: .75rem minmax(0, 1fr); gap: .45rem; align-items: baseline; }
+    .theme-result li + li { margin-top: .3rem; }
+    .answer-color { display: inline-block; width: .72rem; height: .72rem; border: 1px solid #657b73; border-radius: 50%; print-color-adjust: exact; }
+    .answer-name { overflow-wrap: anywhere; }
+    #sharing p { margin-top: .4rem; }
+    #copy-message:empty { display: none; }
+    details { margin-top: .65rem; }
+    summary { cursor: pointer; font-weight: 600; }
+    #summary-text { min-height: 9rem; }
+    @media (max-width: 26rem) {
+      .wrap { width: calc(100% - 1.25rem); }
+      .choices { grid-template-columns: repeat(2, minmax(3.4rem, .75fr)) minmax(0, 1.6fr); }
+      .theme-results { grid-template-columns: 1fr; }
+    }
+    @media print {
+      :root { background: white; color: black; }
+      .no-print, body:has(#results:not([hidden])) .hero { display: none !important; }
+      main { padding: 0; }
+      .wrap { width: 100%; }
+      .panel { break-inside: avoid; }
+      .theme-result { break-inside: avoid; }
+      .wheel { max-width: 22rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1>Who’s Your First Call?</h1>
+      <p>From a call for help to news you can’t wait to share, who would you turn to first?</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript><p class="panel">Open the downloaded file in a browser with JavaScript enabled to answer the questions and see your results.</p></noscript>
+    <form id="questionnaire" class="no-print" autocomplete="off" hidden>
+      <section class="panel intro" aria-labelledby="instructions-heading">
+        <h2 id="instructions-heading" tabindex="-1">Go with your gut</h2>
+        <p>For each situation, tap <strong>Mom</strong> or <strong>Dad</strong>, or type a <strong>sibling’s name</strong>. You can leave a question blank.</p>
+        <p class="fine muted">Your answers stay in this browser tab. You decide what to share.</p>
+      </section>
+      <div id="scenarios"></div>
+      <div class="actions">
+        <button class="primary" type="submit">See my results</button>
+        <p id="form-status" role="status"></p>
+      </div>
+    </form>
+
+    <section id="results" aria-labelledby="results-heading" hidden>
+      <header>
+        <h2 id="results-heading" tabindex="-1">Who I’d lean on</h2>
+        <p class="muted">Each slice is one theme. When your picks differ, the two situations get their own halves.</p>
+      </header>
+      <figure class="panel" aria-labelledby="wheel-title">
+        <svg class="wheel" viewBox="0 0 400 385" role="img" aria-labelledby="wheel-title wheel-description">
+          <title id="wheel-title">My four-theme support wheel</title>
+          <desc id="wheel-description">The situations and names for each slice are listed below the wheel.</desc>
+          <g id="wheel-marks"></g>
+          <text class="wheel-center" x="200" y="189">Who I’d</text>
+          <text class="wheel-center" x="200" y="208">lean on</text>
+        </svg>
+        <div class="theme-results" id="theme-results"></div>
+      </figure>
+      <section id="sharing" class="panel no-print">
+        <h3>Share my results</h3>
+        <div class="actions">
+          <button type="button" class="primary" id="copy-results">Copy summary</button>
+          <button type="button" id="download-results">Download text</button>
+          <button type="button" id="print-results">Print / Save PDF</button>
+        </div>
+        <p id="copy-message" class="fine" role="status"></p>
+        <details id="share-preview">
+          <summary>Preview shareable text</summary>
+          <textarea id="summary-text" aria-label="Shareable text summary" readonly></textarea>
+        </details>
+      </section>
+      <div class="actions no-print"><button type="button" id="edit-answers">Back to my answers</button></div>
+    </section>
+  </main>
+  <script>
+    "use strict";
+
+    const themes = [
+      { id: "fear", title: "When I’m scared", label: "Fear", labelX: 296, labelY: 32 },
+      { id: "judgment", title: "When I need a second opinion", label: "Second opinion", labelX: 296, labelY: 367 },
+      { id: "confidence", title: "When my confidence takes a hit", label: "Confidence", labelX: 104, labelY: 367 },
+      { id: "win", title: "When I have a win to share", label: "Sharing a win", labelX: 104, labelY: 32 }
+    ];
+    const scenarios = [
+      { id: "police", theme: "fear", label: "One call from the police station", prompt: "The police have taken you to the station. They let you make one call. Who do you call to bail you out?" },
+      { id: "lead", theme: "win", label: "Telling someone you got the lead", prompt: "You just found out you got the lead in the school play. Before anyone posts it in the group chat, who do you tell first?" },
+      { id: "new-school", theme: "confidence", label: "Worrying about fitting in at a new school", prompt: "It’s midnight before your first day at a new school. You can’t stop wondering whether you’ll fit in. Who would you text to help you get out of your head?" },
+      { id: "ticket", theme: "judgment", label: "Checking a too-good-to-be-true ticket deal", prompt: "You’ve saved up to see your favorite artist. Someone offers you front-row tickets at half price, but you have five minutes to pay before they sell them to someone else. Who do you call to help figure out if the deal is real?" },
+      { id: "escape", theme: "fear", label: "Calling family while help is on the way", prompt: "Someone took you against your will. You’ve managed to get away, and help is on the way. You get one call to your family. Who do you want on the other end of the line?" },
+      { id: "award", theme: "win", label: "Choosing who gets your guest seat at the awards", prompt: "A project you nearly gave up on just won a big award. You get one guest ticket to the ceremony. Who do you want in the room when they call your name?" },
+      { id: "clip", theme: "confidence", label: "The performance clip in the group chat", prompt: "Your voice cracks during a school performance. By lunch, the clip is all over the group chat, and you’re thinking, “I’m never getting onstage again.” Who do you want to talk to that night?" },
+      { id: "million", theme: "judgment", label: "The million-dollar science question", title: "The million-dollar question", prompt: "You’re one science question away from winning $1 million on a quiz show. You have 30 seconds to call one person in your family for help. Who gets the call?" }
+    ];
+    const parents = ["Mom", "Dad"];
+    const siblingColors = ["#f4c987", "#dbc2ef", "#f3b4ba", "#d7dc8b", "#c1d7ad", "#f2b7df", "#c2cbfa", "#f2c7a9"];
+    const skipped = { key: "skipped", name: "Skipped", color: "#e3e7e4" };
+    const get = (id) => document.getElementById(id);
+    const questionnaire = get("questionnaire");
+    const results = get("results");
+    const summaryText = get("summary-text");
+
+    function element(tag, content, className) {
+      const node = document.createElement(tag);
+      if (content) node.textContent = content;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function questionCard(scenario, index) {
+      const card = element("section", null, scenario.title ? "panel final-question" : "panel");
+      if (scenario.title) card.append(element("h2", scenario.title));
+      const group = element("fieldset", null, "question");
+      const legend = element("legend");
+      legend.append(element("span", String(index + 1) + ".", "question-number"), scenario.prompt);
+      const choices = element("div", null, "choices");
+      const sibling = element("input", null, "sibling-name");
+      sibling.type = "text";
+      sibling.name = scenario.id + "-sibling";
+      sibling.placeholder = "Sibling name";
+      sibling.maxLength = 60;
+      sibling.autocomplete = "off";
+      sibling.setAttribute("aria-label", "Sibling name");
+      const radios = [];
+      for (const parent of parents) {
+        const choice = element("label", null, "choice");
+        const input = element("input");
+        input.type = "radio";
+        input.name = scenario.id;
+        input.value = parent;
+        input.addEventListener("change", () => {
+          sibling.value = "";
+          sibling.classList.remove("filled");
+        });
+        radios.push(input);
+        choice.append(input, element("span", parent));
+        choices.append(choice);
+      }
+      sibling.addEventListener("input", () => {
+        const hasName = Boolean(sibling.value.trim());
+        sibling.classList.toggle("filled", hasName);
+        if (hasName) {
+          for (const radio of radios) radio.checked = false;
+        }
+      });
+      choices.append(sibling);
+      group.append(legend, choices);
+      card.append(group);
+      return card;
+    }
+
+    get("scenarios").append(...scenarios.map(questionCard));
+    questionnaire.hidden = false;
+
+    function readResponses(answers) {
+      const people = new Map([
+        ["Mom", { key: "Mom", name: "Mom", color: "#a7dccc" }],
+        ["Dad", { key: "Dad", name: "Dad", color: "#b7cef1" }]
+      ]);
+      let nextSiblingColor = 0;
+      return scenarios.map((scenario) => {
+        const parent = answers.get(scenario.id);
+        const siblingName = String(answers.get(scenario.id + "-sibling") ?? "").trim().replace(/\s+/g, " ").normalize();
+        if (siblingName) {
+          const key = "sibling:" + siblingName.toLowerCase();
+          if (!people.has(key)) {
+            const name = /^(mom|dad)$/i.test(siblingName) ? siblingName + " (sibling)" : siblingName;
+            people.set(key, { key, name, color: siblingColors[nextSiblingColor++] });
+          }
+          return { ...scenario, person: people.get(key) };
+        }
+        return { ...scenario, person: people.get(parent) ?? skipped };
+      });
+    }
+
+    function svgElement(tag, attributes, content) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+      if (content) node.textContent = content;
+      return node;
+    }
+
+    function polarPoint(degrees, radius) {
+      const angle = degrees * Math.PI / 180;
+      return [200 + radius * Math.cos(angle), 193 + radius * Math.sin(angle)];
+    }
+
+    function wheelSlice(start, end, person) {
+      const outerFrom = polarPoint(start, 147);
+      const outerTo = polarPoint(end, 147);
+      const innerFrom = polarPoint(start, 60);
+      const innerTo = polarPoint(end, 60);
+      const path = [
+        "M", ...outerFrom, "A", 147, 147, 0, 0, 1, ...outerTo,
+        "L", ...innerTo, "A", 60, 60, 0, 0, 0, ...innerFrom, "Z"
+      ].join(" ");
+      const wedge = svgElement("path", { d: path, fill: person.color, class: "wheel-slice" });
+      const [x, y] = polarPoint((start + end) / 2, 108);
+      const characters = Array.from(person.name);
+      const shortName = characters.length > 7 ? characters.slice(0, 6).join("") + "…" : person.name;
+      const label = svgElement("text", { x, y, class: "wheel-person" }, shortName);
+      return [wedge, label];
+    }
+
+    function renderResults(responses) {
+      const marks = [];
+      const details = [];
+      const lines = ["Who I’d lean on"];
+      themes.forEach((theme, index) => {
+        const [first, second] = responses.filter((response) => response.theme === theme.id);
+        const start = -90 + 90 * index;
+        const end = start + 90;
+        if (first.person.key === second.person.key) {
+          marks.push(...wheelSlice(start, end, first.person));
+        } else {
+          const middle = start + 45;
+          marks.push(...wheelSlice(start, middle, first.person), ...wheelSlice(middle, end, second.person));
+        }
+        marks.push(svgElement("text", { x: theme.labelX, y: theme.labelY, class: "wheel-label" }, theme.label));
+
+        const card = element("section", null, "theme-result");
+        const list = element("ul");
+        lines.push("", theme.title);
+        for (const response of [first, second]) {
+          const row = element("li");
+          const swatch = element("span", null, "answer-color");
+          swatch.style.backgroundColor = response.person.color;
+          swatch.setAttribute("aria-hidden", "true");
+          const label = element("span", response.label + " · ");
+          label.append(element("strong", response.person.name, "answer-name"));
+          row.append(swatch, label);
+          list.append(row);
+          lines.push(response.label + " — " + response.person.name);
+        }
+        card.append(element("h3", theme.title), list);
+        details.push(card);
+      });
+      get("wheel-marks").replaceChildren(...marks);
+      get("theme-results").replaceChildren(...details);
+      summaryText.value = lines.join("\n");
+    }
+
+    questionnaire.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const responses = readResponses(new FormData(questionnaire));
+      if (responses.every((response) => response.person === skipped)) {
+        get("form-status").textContent = "Answer at least one question to see your wheel.";
+        return;
+      }
+      get("form-status").textContent = "";
+      get("copy-message").textContent = "";
+      get("share-preview").open = false;
+      renderResults(responses);
+      questionnaire.hidden = true;
+      results.hidden = false;
+      get("results-heading").focus();
+      window.scrollTo(0, 0);
+    });
+
+    get("copy-results").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(summaryText.value);
+        get("copy-message").textContent = "Summary copied.";
+      } catch {
+        get("share-preview").open = true;
+        summaryText.focus();
+        summaryText.select();
+        get("copy-message").textContent = "The summary is selected. Use your device’s Copy command.";
+      }
+    });
+
+    get("download-results").addEventListener("click", () => {
+      const file = new Blob([summaryText.value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(file);
+      const link = element("a");
+      link.href = url;
+      link.download = "my-first-call-results.txt";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    get("print-results").addEventListener("click", () => window.print());
+    get("edit-answers").addEventListener("click", () => {
+      results.hidden = true;
+      questionnaire.hidden = false;
+      get("instructions-heading").focus();
+      window.scrollTo(0, 0);
+    });
+  </script>
+</body>
+</html>
