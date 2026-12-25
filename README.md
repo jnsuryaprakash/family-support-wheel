@@ -27,6 +27,8 @@ This is an **informal reflection tool**, without established psychometric reliab
 
 ## Sample results
 
+![Sample four-theme support wheel. Fear is solid Dad, Second opinion is solid Mom, Confidence is solid Maya, and Sharing a win is split between Mom and Maya.](./sample-wheel.svg)
+
 The four themes get equal space on the wheel. **One color** means both questions went to the same person. **Two colors** means the two questions had different answers. A skipped question appears in gray.
 
 | Theme | First situation | Second situation | Example slice |
